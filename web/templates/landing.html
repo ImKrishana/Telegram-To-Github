@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Manage GitHub repositories, branches, files, pull requests and releases directly from Telegram.">
+<title>Telegram To GitHub</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --panel: #131923;
+  --text: #edf2fa;
+  --muted: #9aa7b8;
+  --line: #ffffff17;
+  --blue: #55a6ff;
+  --purple: #8b7cff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 80% 0%, #536dff26, transparent 35rem), var(--bg);
+  color: var(--text);
+  font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  width: min(1100px, calc(100% - 36px));
+  margin: auto;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #0b0d12d9;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.brand b {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 9px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+}
+
+.navlinks {
+  display: flex;
+  gap: 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.primary {
+  background: linear-gradient(135deg, #398eea, #7569ed);
+  border: 0;
+}
+
+.hero {
+  text-align: center;
+  padding: 100px 0 75px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid #55a6ff55;
+  border-radius: 99px;
+  color: #a9d2ff;
+  background: #55a6ff12;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 850px;
+  margin: 22px auto 16px;
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+}
+
+h1 span {
+  background: linear-gradient(90deg, #73c5ff, #a49aff);
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  max-width: 660px;
+  margin: auto;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.terminal {
+  max-width: 820px;
+  margin: 58px auto 0;
+  padding: 24px;
+  text-align: left;
+  background: #0e1219;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 25px 80px #0008;
+  font: 14px/1.9 ui-monospace, monospace;
+}
+
+.dots {
+  color: #ff7979;
+  letter-spacing: 7px;
+  margin-bottom: 14px;
+}
+
+.cmd {
+  color: #55d69b;
+}
+
+.dim {
+  color: #8391a5;
+}
+
+section {
+  padding: 70px 0;
+}
+
+.heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 35px;
+}
+
+.heading h2 {
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  margin: 0 0 10px;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.card,
+.panel,
+.deploy {
+  background: linear-gradient(145deg, #ffffff0b, #ffffff04);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 22px;
+}
+
+.ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #55a6ff1c;
+  color: #a9d2ff;
+  font-size: 20px;
+}
+
+.card h3,
+.deploy h3 {
+  margin: 0 0 7px;
+}
+
+.card p,
+.deploy p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.card ul {
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.panel h3 {
+  margin: 0 0 16px;
+}
+
+.variable {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.variable:last-child {
+  border: 0;
+}
+
+.variable code,
+code {
+  color: #9dcaff;
+}
+
+.variable p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+
+.deploygrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.deploy p {
+  min-height: 48px;
+  margin-bottom: 17px;
+}
+
+.code {
+  overflow: auto;
+  background: #090c11;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px;
+  color: #cbd6e5;
+  font: 12px/1.8 ui-monospace, monospace;
+}
+
+details {
+  margin: 11px 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+}
+
+summary {
+  cursor: pointer;
+  padding: 16px 19px;
+  font-weight: 700;
+}
+
+.inside {
+  padding: 0 20px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.inside li {
+  margin: 8px 0;
+}
+
+.pill {
+  display: inline-block;
+  background: #090c11;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  color: #a9d2ff;
+  font: 12px ui-monospace, monospace;
+}
+
+.cta {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px solid #718fff44;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top, #536dff24, transparent 65%), var(--panel);
+}
+
+.cta h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 0 0 8px;
+}
+
+.cta p {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 25px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.footlinks {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 800px) {
+  .grid,
+  .deploygrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .navlinks {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 75px;
+  }
+}
+
+@media (max-width: 540px) {
+  .grid,
+  .deploygrid {
+    grid-template-columns: 1fr;
+  }
+
+  .wrap {
+    width: calc(100% - 28px);
+  }
+
+  .hero p {
+    font-size: 16px;
+  }
+
+  section {
+    padding: 52px 0;
+  }
+
+  .deploy p {
+    min-height: 0;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><b>GH</b>Telegram To GitHub</a>
+    <nav class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#variables">Variables</a>
+      <a href="#deployment">Deployment</a>
+      <a href="#admin">Commands</a>
+    </nav>
+    <a class="btn" href="https://github.com/ImKrishana/Telegram-To-Github">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="tag">GitHub management · From Telegram</span>
+      <h1>Your GitHub workflow.<br><span>Right inside Telegram.</span></h1>
+      <p>Manage repositories, branches, files, pull requests and releases directly from your Telegram chat. No need to open GitHub for every task.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/ImKrishana/Telegram-To-Github">Explore source code ↗</a>
+        <a class="btn" href="https://t.me/LeechBots">Telegram Support ↗</a>
+      </div>
+      <div class="terminal">
+        <div class="dots">● ● ●</div>
+        <div><span class="cmd">/github</span> <span class="dim">Open GitHub Manager</span></div>
+        <div><span class="cmd">/authorize</span> <span class="dim">Authorize this chat</span></div>
+        <div><span class="cmd">/addsudo</span> <span class="dim">Grant sudo access</span></div>
+        <div><span class="cmd">/blacklist 123456789 -t 1d</span></div>
+        <div class="dim">Repositories · Branches · Files · Pull Requests · Releases</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="heading">
+        <h2>Everything you need to manage GitHub</h2>
+        <p>A Telegram-first interface for common repository tasks and bot administration.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="ico">▣</div>
+          <h3>Repositories</h3>
+          <p>Manage GitHub repositories without leaving Telegram.</p>
+          <ul>
+            <li>List, create, rename and delete repos</li>
+            <li>Edit descriptions and topics</li>
+            <li>Change visibility and view account info</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="ico">⑂</div>
+          <h3>Branches</h3>
+          <p>Control branches and keep repositories organized.</p>
+          <ul>
+            <li>Switch or create branches</li>
+            <li>Merge active branch into default</li>
+            <li>Change default or delete branches</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="ico">▤</div>
+          <h3>File Manager</h3>
+          <p>Browse and edit repository files from chat.</p>
+          <ul>
+            <li>Browse folders, view or download files</li>
+            <li>Create, replace or delete files</li>
+            <li>Find and replace file content</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="ico">⇧</div>
+          <h3>Upload & Import</h3>
+          <p>Move files and archives into repositories.</p>
+          <ul>
+            <li>Push ZIP in one commit</li>
+            <li>Upload multiple Telegram documents</li>
+            <li>Import GitHub repo or ZIP URL</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="ico">⑃</div>
+          <h3>Pull Requests</h3>
+          <p>Review and manage pull requests from Telegram.</p>
+          <ul>
+            <li>List open PRs and view details</li>
+            <li>Create new pull requests</li>
+            <li>Merge, squash, rebase or close PRs</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="ico">◷</div>
+          <h3>Releases & Actions</h3>
+          <p>Check releases and workflow activity.</p>
+          <ul>
+            <li>Browse releases and assets</li>
+            <li>View asset download counts</li>
+            <li>View workflow runs and rerun them</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="variables">
+    <div class="wrap">
+      <div class="heading">
+        <h2>Configuration</h2>
+        <p>Set the required environment variables before starting the bot.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Required variables</h3>
+          <div class="variable">
+            <code>BOT_TOKEN</code>
+            <p>Telegram bot token from @BotFather.</p>
+          </div>
+          <div class="variable">
+            <code>TELEGRAM_API</code>
+            <p>Telegram API ID from my.telegram.org.</p>
+          </div>
+          <div class="variable">
+            <code>TELEGRAM_HASH</code>
+            <p>Telegram API hash from my.telegram.org.</p>
+          </div>
+          <div class="variable">
+            <code>DATABASE_URL</code>
+            <p>MongoDB database connection URL.</p>
+          </div>
+          <div class="variable">
+            <code>OWNER_ID</code>
+            <p>Your Telegram numeric user ID.</p>
+          </div>
+          <div class="variable">
+            <code>GITHUB_PAT</code>
+            <p>GitHub Personal Access Token with <code>repo</code> scope. Add <code>delete_repo</code> to delete repositories.</p>
+          </div>
+          <div class="variable">
+            <code>UPSTREAM_REPO</code>
+            <p>Your forked repository URL for automatic updates.</p>
+          </div>
+          <div class="variable">
+            <code>UPSTREAM_BRANCH</code>
+            <p>Repository branch used for updates.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Optional variables</h3>
+          <div class="variable">
+            <code>AUTHORIZED_CHATS</code>
+            <p>Space-separated authorized chat IDs; topics use <code>CHAT_ID|TOPIC_ID</code>.</p>
+          </div>
+          <div class="variable">
+            <code>SUDO_USERS</code>
+            <p>Space-separated Telegram user IDs with sudo access.</p>
+          </div>
+          <div class="variable">
+            <code>BASE_URL</code>
+            <p>Base URL for web access; auto-set with Cloudflare tunnel.</p>
+          </div>
+          <div class="variable">
+            <code>CMD_SUFFIX</code> · <code>SET_COMMANDS</code>
+            <p>Command suffix and automatic Telegram command setup.</p>
+          </div>
+          <div class="variable">
+            <code>TG_PROXY</code> · <code>TIMEZONE</code>
+            <p>Telegram proxy and timezone configuration.</p>
+          </div>
+          <div class="variable">
+            <code>REPO_URL</code> · <code>SUPPORT_URL</code>
+            <p>Repository and support button links shown in /start.</p>
+          </div>
+          <div class="variable">
+            <code>UPTIMEROBOT_API_KEY</code> · <code>UPTIMEROBOT_MONITOR_NAME</code>
+            <p>Optional UptimeRobot monitor configuration for BASE_URL.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deployment">
+    <div class="wrap">
+      <div class="heading">
+        <h2>Deploy your bot</h2>
+        <p>Choose a deployment option that fits your setup.</p>
+      </div>
+      <div class="deploygrid">
+        <article class="deploy">
+          <h3>Heroku</h3>
+          <p>Deploy using the Heroku app manifest.</p>
+          <a class="btn primary" href="https://heroku.com/deploy?template=https://github.com/ImKrishana/Telegram-To-Github/tree/main">Deploy to Heroku ↗</a>
+        </article>
+        <article class="deploy">
+          <h3>Render</h3>
+          <p>Deploy from the repository using the Render blueprint.</p>
+          <a class="btn primary" href="https://render.com/deploy?repo=https://github.com/ImKrishana/Telegram-To-Github&branch=main">Deploy to Render ↗</a>
+        </article>
+        <article class="deploy">
+          <h3>VPS / Locally</h3>
+          <p>Run the Docker container on your own machine or server.</p>
+          <div class="code">git clone https://github.com/ImKrishana/Telegram-To-Github psb<br>cd psb<br>nano config.py<br>docker-compose up -d<br>docker-compose ps</div>
+        </article>
+      </div>
+      <details>
+        <summary>VPS / Locally — full installation steps</summary>
+        <div class="inside">
+          <ol>
+            <li>Install <a href="https://docs.docker.com/engine/install/">Docker</a> and <a href="https://docs.docker.com/compose/install/">Docker Compose</a>.</li>
+            <li>Clone the repository:
+              <div class="code">git clone https://github.com/ImKrishana/Telegram-To-Github psb<br>cd psb</div>
+            </li>
+            <li>Create <code>config.py</code> and add your credentials:
+              <div class="code">BOT_TOKEN = "your_bot_token"<br>TELEGRAM_API = 12345678<br>TELEGRAM_HASH = "your_telegram_api_hash"<br>DATABASE_URL = "your_mongodb_url"<br>OWNER_ID = 123456789<br>GITHUB_PAT = "your_github_token"<br>UPSTREAM_REPO = "https://github.com/ImKrishana/Telegram-To-Github"<br>UPSTREAM_BRANCH = "main"</div>
+            </li>
+            <li>Start the bot: <code>docker-compose up -d</code></li>
+            <li>Verify: <code>docker-compose ps</code>. Container status should be <code>Up</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="admin">
+    <div class="wrap">
+      <div class="heading">
+        <h2>Bot administration</h2>
+        <p>Control who can access and manage your bot.</p>
+      </div>
+      <details open>
+        <summary>Authorization management</summary>
+        <div class="inside">
+          <p>Authorize current chat: <span class="pill">/authorize</span></p>
+          <p>Authorize a user/chat: <span class="pill">/authorize CHAT_ID</span></p>
+          <p>Authorize a topic: <span class="pill">/authorize CHAT_ID|TOPIC_ID</span></p>
+          <p>Unauthorize current chat: <span class="pill">/unauthorize</span></p>
+          <p>Unauthorize a chat/topic: <span class="pill">/unauthorize CHAT_ID</span> · <span class="pill">/unauthorize CHAT_ID|TOPIC_ID</span></p>
+        </div>
+      </details>
+      <details>
+        <summary>Sudo management</summary>
+        <div class="inside">
+          <p>Add sudo: <span class="pill">/addsudo USER_ID</span> or reply with <span class="pill">/addsudo</span>.</p>
+          <p>Remove sudo: <span class="pill">/rmsudo USER_ID</span> or reply with <span class="pill">/rmsudo</span>.</p>
+          <p>Sudo users added through config must also be removed from config.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Blacklist system</summary>
+        <div class="inside">
+          <p>Permanent: <span class="pill">/blacklist USER_ID</span></p>
+          <p>Temporary: <span class="pill">/blacklist USER_ID -t 1d</span></p>
+          <p>Reply to user: <span class="pill">/blacklist -t 2h</span></p>
+          <p>Remove: <span class="pill">/rmblacklist USER_ID</span></p>
+          <p>Durations: <code>30m</code> minutes, <code>12h</code> hours, <code>3d</code> days. Temporary blacklists expire automatically.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta">
+        <h2>Ready to manage GitHub from Telegram?</h2>
+        <p>Explore the source, deploy your own instance and simplify repository management.</p>
+        <a class="btn primary" href="https://github.com/ImKrishana/Telegram-To-Github">View GitHub Repository ↗</a>
+        <a class="btn" href="https://t.me/LeechBots">Telegram Support ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Telegram To GitHub · Developed by <a href="https://t.me/TheZake">The Zake</a></span>
+    <div class="footlinks">
+      <a href="https://github.com/ImKrishana/Telegram-To-Github/blob/main/LICENSE">License</a>
+      <a href="https://t.me/LeechBots">Telegram</a>
+      <a href="https://github.com/ImKrishana/Telegram-To-Github">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

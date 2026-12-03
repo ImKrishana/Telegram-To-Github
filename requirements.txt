@@ -1,0 +1,13 @@
+aiofiles
+cloudscraper
+fastapi
+gunicorn
+jinja2
+niquests
+pymongo
+pytz
+PyGithub
+uv
+uvicorn
+uvloop
+wzgram

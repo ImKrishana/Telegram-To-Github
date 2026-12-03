@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: telegram-to-github
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_API
+        sync: false
+      - key: TELEGRAM_HASH
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: GITHUB_PAT
+        sync: false
+      - key: UPSTREAM_REPO
+        value: https://github.com/ImKrishana/Telegram-To-Github
+      - key: UPSTREAM_BRANCH
+        value: main

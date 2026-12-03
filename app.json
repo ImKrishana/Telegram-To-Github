@@ -1,0 +1,42 @@
+{
+  "name": "Telegram To GitHub",
+  "description": "Telegram bot to manage GitHub repositories, branches, files, pull requests and releases directly from Telegram.",
+  "repository": "https://github.com/ImKrishana/Telegram-To-Github",
+  "stack": "container",
+  "env": {
+    "BOT_TOKEN": {
+      "description": "Telegram Bot Token from @BotFather",
+      "required": true
+    },
+    "TELEGRAM_API": {
+      "description": "Get this from my.telegram.org",
+      "required": true
+    },
+    "TELEGRAM_HASH": {
+      "description": "Get this from my.telegram.org",
+      "required": true
+    },
+    "DATABASE_URL": {
+      "description": "MongoDB database URL",
+      "required": true
+    },
+    "OWNER_ID": {
+      "description": "Your Telegram numeric user ID",
+      "required": true
+    },
+    "GITHUB_PAT": {
+      "description": "GitHub Personal Access Token with repo scope. Add delete_repo scope to delete repositories.",
+      "required": true
+    },
+    "UPSTREAM_REPO": {
+      "description": "Git repository URL used for automatic updates",
+      "required": false,
+      "value": "https://github.com/ImKrishana/Telegram-To-Github"
+    },
+    "UPSTREAM_BRANCH": {
+      "description": "Repository branch used for automatic updates",
+      "required": false,
+      "value": "main"
+    }
+  }
+}
